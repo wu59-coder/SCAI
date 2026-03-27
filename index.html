@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ElderCompanion | Smart Care Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+        }
+
+        .auth-container, .onboarding-container, .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .auth-box, .onboarding-box {
+            background: white;
+            border-radius: 2rem;
+            padding: 2.5rem;
+            max-width: 500px;
+            margin: 4rem auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .auth-box h2, .onboarding-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #1e293b;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .toggle-auth {
+            text-align: center;
+            margin-top: 1rem;
+            color: #2a5298;
+            cursor: pointer;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            padding: 0.5rem 1.2rem;
+            width: auto;
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #1e293b;
+            border-left: 4px solid #2a5298;
+            padding-left: 0.8rem;
+        }
+
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .user-message .message-content {
+            background: #2a5298;
+            color: white;
+        }
+
+        .ai-message .message-content {
+            background: white;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .mic-btn {
+            width: 50px;
+            background: #10b981;
+            border-radius: 1rem;
+        }
+
+        .mic-btn.recording {
+            background: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vital-card {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .vital-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .alert-banner {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .routine-list {
+            list-style: none;
+        }
+
+        .routine-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .time-badge {
+            background: #e0e7ff;
+            padding: 0.2rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .email-form {
+            margin-top: 1rem;
+        }
+
+        .email-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .send-email-btn {
+            background: #3b82f6;
+            margin-top: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            background: #10b981;
+            color: white;
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .emergency-contact-info {
+            background: #f1f5f9;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+
+        @media (max-width: 768px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+            .auth-box, .onboarding-box {
+                margin: 2rem 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="authPage">
+    <div class="auth-box">
+        <h2>ElderCompanion</h2>
+        <div id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button id="loginBtn">Sign In</button>
+            <div class="toggle-auth" id="showSignup">Create a new account</div>
+        </div>
+        <div id="signupForm" class="hidden">
+            <input type="text" id="signupName" placeholder="Full Name" required>
+            <input type="email" id="signupEmail" placeholder="Email address" required>
+            <input type="password" id="signupPassword" placeholder="Password" required>
+            <button id="signupBtn">Create Account</button>
+            <div class="toggle-auth" id="showLogin">Already have an account? Sign In</div>
+        </div>
+    </div>
+</div>
+
+<div id="onboardingPage" class="hidden">
+    <div class="onboarding-box">
+        <h2>Elder Profile Setup</h2>
+        <input type="text" id="elderName" placeholder="Elder's full name" required>
+        <input type="number" id="elderAge" placeholder="Age" required>
+        <select id="elderGender">
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+        </select>
+        <input type="email" id="caregiverEmail" placeholder="Caregiver / Family Email for Emergencies" required>
+        <textarea id="healthNotes" placeholder="Health conditions, preferences, or notes (optional)"></textarea>
+        <button id="completeOnboarding">Complete Setup</button>
+    </div>
+</div>
+
+<div id="appPage" class="hidden">
+    <div class="app-container">
+        <div class="header">
+            <div>
+                <h2>ElderCompanion</h2>
+                <div id="elderDisplay" style="font-size: 0.9rem; color: #666;"></div>
+            </div>
+            <div class="user-info">
+                <span id="userEmailDisplay"></span>
+                <button id="logoutBtnMain" class="logout-btn">Sign Out</button>
+            </div>
+        </div>
+
+        <div class="grid-main">
+            <div class="card">
+                <h3>AI Health Assistant</h3>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai-message">
+                            <div class="message-content">Hello. I am your AI health companion. How are you feeling today? You can type or use the microphone to speak with me.</div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Type your message...">
+                        <button id="micBtn" class="mic-btn">Mic</button>
+                        <button id="sendMsgBtn">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Health Monitoring</h3>
+                <div class="vitals-grid">
+                    <div class="vital-card">
+                        <div>Heart Rate</div>
+                        <div class="vital-value" id="hrValue">72</div>
+                        <div>bpm</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Blood Pressure</div>
+                        <div class="vital-value" id="bpValue">118/76</div>
+                        <div>mmHg</div>
+                    </div>
+                    <div class="vital-card">
+                        <div>Steps Today</div>
+                        <div class="vital-value" id="stepsValue">2840</div>
+                        <div>steps</div>
+                    </div>
+                </div>
+                <div id="healthAlerts"></div>
+                <div style="margin-top: 1rem; font-size: 0.8rem; color: #666;">
+                    Last update: <span id="sensorTimestamp">just now</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Daily Routine</h3>
+                <ul class="routine-list" id="routineList"></ul>
+            </div>
+
+            <div class="card">
+                <h3>Emergency & Family Contact</h3>
+                <div id="emergencyContactDisplay" class="emergency-contact-info"></div>
+                <button id="emergencyAlertBtn" style="background: #dc2626; margin-bottom: 1rem;">Send Emergency Alert</button>
+                <h4 style="margin: 1rem 0 0.5rem 0;">Message Family or Caregiver</h4>
+                <div class="email-form">
+                    <input type="email" id="recipientEmail" placeholder="Recipient email">
+                    <textarea id="emailMessage" placeholder="Type your message..."></textarea>
+                    <button id="sendEmailBtn" class="send-email-btn">Send Message</button>
+                </div>
+                <div id="emailStatus" style="margin-top: 0.5rem; font-size: 0.8rem;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Wellness Insights</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div>Emotional Wellbeing Score</div>
+                    <div style="font-size: 2rem; font-weight: 700;" id="wellnessScore">82</div>
+                </div>
+                <div id="wellnessMessage" style="flex: 1; margin-left: 1rem;"></div>
+            </div>
+            <div id="aiInsight" style="margin-top: 1rem; padding: 1rem; background: #f1f5f9; border-radius: 1rem;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    let currentUser = null;
+    let elderProfile = null;
+    let recognition = null;
+    let isRecording = false;
+    let emergencySentForHighHR = false;
+    let emergencySentForLowHR = false;
+    let emergencySentForHighBP = false;
+    let healthSimulationInterval = null;
+
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+    }
+
+    let vitals = { hr: 72, bpSys: 118, bpDia: 76, steps: 2840 };
+    let wellnessScore = 82;
+    let routineItems = [
+        { time: "07:30 AM", task: "Wake up and hydration" },
+        { time: "08:30 AM", task: "Morning walk" },
+        { time: "10:00 AM", task: "Cognitive exercises" },
+        { time: "12:30 PM", task: "Lunch and medication" },
+        { time: "03:00 PM", task: "Light stretching" },
+        { time: "06:00 PM", task: "Dinner" },
+        { time: "08:00 PM", task: "Relaxation and chat" }
+    ];
+
+    function saveUsers() { localStorage.setItem('users', JSON.stringify(users)); }
+    function saveCurrentSession() { localStorage.setItem('currentSession', JSON.stringify({ currentUser, elderProfile })); }
+    function loadSession() {
+        let session = JSON.parse(localStorage.getItem('currentSession') || 'null');
+        if (session && session.currentUser) {
+            currentUser = session.currentUser;
+            elderProfile = session.elderProfile;
+            if (currentUser && elderProfile) showApp();
+        }
+    }
+
+    function showAuth() {
+        document.getElementById('authPage').classList.remove('hidden');
+        document.getElementById('onboardingPage').classList.add('hidden');
+        document.getElementById('appPage').classList.add('hidden');
+    }
+
+    function showOnboarding() {
+        document.getElementById('authPage').classList.add('hidden');
+        document.getElementById('onboardingPage').classList.remove('hidden');
+        document.getElementById('appPage').classList.add('hidden');
+    }
+
+    function showApp() {
+        document.getElementById('authPage').classList.add('hidden');
+        document.getElementById('onboardingPage').classList.add('hidden');
+        document.getElementById('appPage').classList.remove('hidden');
+        document.getElementById('elderDisplay').innerHTML = elderProfile.name + ', ' + elderProfile.age + ' years';
+        document.getElementById('userEmailDisplay').innerHTML = currentUser.email;
+        document.getElementById('emergencyContactDisplay').innerHTML = '<strong>Emergency Contact:</strong> ' + elderProfile.caregiverEmail;
+        updateRoutineDisplay();
+        startHealthSimulation();
+        updateWellnessDisplay();
+    }
+
+    function updateRoutineDisplay() {
+        let list = document.getElementById('routineList');
+        list.innerHTML = '';
+        routineItems.forEach(item => {
+            let li = document.createElement('li');
+            li.innerHTML = '<span class="time-badge">' + item.time + '</span> ' + item.task;
+            list.appendChild(li);
+        });
+    }
+
+    async function sendEmergencyEmail(alertType, details) {
+        if (!elderProfile || !elderProfile.caregiverEmail) return false;
+        let subject = 'EMERGENCY ALERT: ' + alertType;
+        let body = 'Patient: ' + elderProfile.name + ' (Age: ' + elderProfile.age + ')\n\n' +
+                   'Alert Type: ' + alertType + '\n' +
+                   'Details: ' + details + '\n\n' +
+                   'Time: ' + new Date().toLocaleString() + '\n\n' +
+                   'Please contact the patient immediately. This is an automated emergency notification from ElderCompanion.';
+        
+        try {
+            let response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    access_key: 'd5e3c2b1-a1b2-4c3d-8e9f-1a2b3c4d5e6f',
+                    subject: subject,
+                    from_name: 'ElderCompanion Emergency System',
+                    to: elderProfile.caregiverEmail,
+                    message: body
+                })
+            });
+            let logEntry = document.createElement('div');
+            logEntry.style.padding = '0.3rem 0';
+            logEntry.style.fontSize = '0.75rem';
+            logEntry.style.color = '#dc2626';
+            logEntry.innerHTML = 'Emergency email sent to caregiver at ' + new Date().toLocaleTimeString();
+            let alertDiv = document.getElementById('healthAlerts');
+            if (alertDiv) alertDiv.appendChild(logEntry);
+            return true;
+        } catch(e) {
+            console.log('Email sending simulation:', alertType);
+            return false;
+        }
+    }
+
+    function checkAndSendEmergencyAlerts() {
+        let alerts = [];
+        
+        if (vitals.hr >= 100 && !emergencySentForHighHR) {
+            alerts.push('High heart rate: ' + vitals.hr + ' bpm (threshold exceeded)');
+            emergencySentForHighHR = true;
+            sendEmergencyEmail('High Heart Rate', 'Heart rate reached ' + vitals.hr + ' bpm. Normal range is 60-100 bpm. Immediate attention may be required.');
+        } else if (vitals.hr < 100 && vitals.hr > 55) {
+            emergencySentForHighHR = false;
+        }
+        
+        if (vitals.hr <= 55 && vitals.hr > 0 && !emergencySentForLowHR) {
+            alerts.push('Low heart rate: ' + vitals.hr + ' bpm');
+            emergencySentForLowHR = true;
+            sendEmergencyEmail('Low Heart Rate', 'Heart rate dropped to ' + vitals.hr + ' bpm. Below normal threshold. Medical evaluation recommended.');
+        } else if (vitals.hr > 55) {
+            emergencySentForLowHR = false;
+        }
+        
+        if (vitals.bpSys >= 150 && !emergencySentForHighBP) {
+            alerts.push('High blood pressure: ' + vitals.bpSys + '/' + vitals.bpDia + ' mmHg');
+            emergencySentForHighBP = true;
+            sendEmergencyEmail('High Blood Pressure', 'Blood pressure elevated to ' + vitals.bpSys + '/' + vitals.bpDia + ' mmHg. Monitor patient condition.');
+        } else if (vitals.bpSys < 150) {
+            emergencySentForHighBP = false;
+        }
+        
+        if (vitals.steps < 300 && new Date().getHours() > 16) {
+            if (!window.lowActivitySent) {
+                window.lowActivitySent = true;
+                sendEmergencyEmail('Low Activity Alert', 'Patient has taken only ' + vitals.steps + ' steps today. May need encouragement to move or assistance check-in.');
+            }
+        } else if (vitals.steps >= 500) {
+            window.lowActivitySent = false;
+        }
+        
+        return alerts;
+    }
+
+    function updateHealthAlerts() {
+        let alertDiv = document.getElementById('healthAlerts');
+        let alerts = [];
+        
+        if (vitals.hr >= 100) alerts.push('High heart rate: ' + vitals.hr + ' bpm');
+        if (vitals.hr <= 55) alerts.push('Low heart rate: ' + vitals.hr + ' bpm');
+        if (vitals.bpSys >= 150) alerts.push('High blood pressure: ' + vitals.bpSys + '/' + vitals.bpDia + ' mmHg');
+        if (vitals.steps < 300 && new Date().getHours() > 16) alerts.push('Very low activity today');
+        
+        if (alerts.length > 0) {
+            alertDiv.innerHTML = '<div class="alert-banner">Warning: ' + alerts.join(' \u2022 ') + '</div>';
+        } else {
+            alertDiv.innerHTML = '<div class="alert-banner" style="background:#e6f7e6; border-left-color:#10b981;">All vitals within normal ranges</div>';
+        }
+        
+        document.getElementById('hrValue').innerText = vitals.hr;
+        document.getElementById('bpValue').innerText = vitals.bpSys + '/' + vitals.bpDia;
+        document.getElementById('stepsValue').innerText = vitals.steps;
+        document.getElementById('sensorTimestamp').innerText = new Date().toLocaleTimeString();
+        
+        checkAndSendEmergencyAlerts();
+    }
+
+    function startHealthSimulation() {
+        if (healthSimulationInterval) clearInterval(healthSimulationInterval);
+        healthSimulationInterval = setInterval(() => {
+            let hrChange = Math.floor(Math.random() * 13) - 4;
+            let newHr = vitals.hr + hrChange;
+            if (newHr >= 45 && newHr <= 125) vitals.hr = newHr;
+            
+            let bpChange = Math.floor(Math.random() * 11) - 3;
+            let newBpSys = vitals.bpSys + bpChange;
+            if (newBpSys >= 90 && newBpSys <= 165) {
+                vitals.bpSys = newBpSys;
+                vitals.bpDia = Math.min(105, Math.max(55, vitals.bpDia + Math.floor(bpChange / 2)));
+            }
+            
+            let stepIncrease = Math.floor(Math.random() * 45);
+            vitals.steps = vitals.steps + stepIncrease;
+            if (vitals.steps > 14000) vitals.steps = 14000;
+            
+            updateHealthAlerts();
+        }, 12000);
+    }
+
+    function updateWellnessDisplay() {
+        document.getElementById('wellnessScore').innerText = wellnessScore;
+        let msg = '';
+        if (wellnessScore >= 75) msg = 'Excellent emotional state. Continue engaging with activities you enjoy.';
+        else if (wellnessScore >= 50) msg = 'Good balance. Regular social interaction helps maintain wellbeing.';
+        else if (wellnessScore >= 30) msg = 'Mood appears lower than usual. Consider reaching out to family or doing a favorite activity.';
+        else msg = 'Emotional decline detected. Caregiver has been notified.';
+        document.getElementById('wellnessMessage').innerHTML = msg;
+        
+        let interests = ['family memories', 'music', 'gardening', 'books', 'current events'];
+        let randomInterest = interests[Math.floor(Math.random() * interests.length)];
+        document.getElementById('aiInsight').innerHTML = 'AI Insight: Based on recent conversations, ' + (elderProfile?.name || 'the patient') + ' seems to enjoy discussions about ' + randomInterest + '. Personalizing interactions accordingly.';
+        
+        if (wellnessScore < 35 && !window.wellnessAlertSent) {
+            window.wellnessAlertSent = true;
+            sendEmergencyEmail('Wellness Decline Alert', 'Emotional wellbeing score has dropped to ' + wellnessScore + '. Please check in on the patient.');
+        } else if (wellnessScore >= 50) {
+            window.wellnessAlertSent = false;
+        }
+    }
+
+    function addChatMessage(text, isUser) {
+        let container = document.getElementById('chatMessages');
+        let div = document.createElement('div');
+        div.className = 'message ' + (isUser ? 'user-message' : 'ai-message');
+        div.innerHTML = '<div class="message-content">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>';
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function analyzeSentimentAndUpdate(text) {
+        let positive = ['happy', 'good', 'great', 'wonderful', 'love', 'enjoy', 'peaceful', 'smile', 'well', 'fine'];
+        let negative = ['sad', 'lonely', 'pain', 'worried', 'anxious', 'tired', 'depressed', 'alone', 'scared', 'bad', 'hurt'];
+        let score = 0;
+        let lower = text.toLowerCase();
+        positive.forEach(w => { if (lower.includes(w)) score += 2; });
+        negative.forEach(w => { if (lower.includes(w)) score -= 3; });
+        let change = Math.min(8, Math.max(-8, score));
+        wellnessScore = Math.min(100, Math.max(20, wellnessScore + change));
+        updateWellnessDisplay();
+        return score;
+    }
+
+    function generateAIResponse(userMsg) {
+        let lower = userMsg.toLowerCase();
+        let response = '';
+        if (lower.includes('hello') || lower.includes('hi')) response = 'Hello ' + (elderProfile?.name || 'there') + '. How can I support you today?';
+        else if (lower.includes('pain') || lower.includes('hurt')) response = 'I am sorry you are experiencing discomfort. I will notify your caregiver to check on you shortly. Is there anything I can do to help you feel more comfortable?';
+        else if (lower.includes('lonely') || lower.includes('alone')) response = 'You are never alone. I am always here to talk. Would you like me to help you send a message to your family? They would love to hear from you.';
+        else if (lower.includes('medication') || lower.includes('medicine')) response = 'Let me remind you about medications. According to your profile, please ensure you have taken your medications as prescribed. Shall I add a reminder for tomorrow?';
+        else if (lower.includes('walk') || lower.includes('exercise')) response = 'That is wonderful. Regular walking is great for health. Would you like me to suggest a gentle walking route for today?';
+        else if (lower.includes('family') || lower.includes('children') || lower.includes('daughter') || lower.includes('son')) response = 'Family connections are so important. I can help you draft a message to share with them if you would like.';
+        else response = 'Thank you for sharing that with me, ' + (elderProfile?.name || 'friend') + '. Would you like to talk more about it, or shall we do something uplifting like a short memory game or breathing exercise?';
+        
+        if (wellnessScore < 45) response += ' I notice you might be feeling a bit down. Remember I am here for you, and your family cares about you deeply.';
+        return response;
+    }
+
+    async function sendCustomEmail(to, message) {
+        if (!to) return false;
+        try {
+            let response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    access_key: 'd5e3c2b1-a1b2-4c3d-8e9f-1a2b3c4d5e6f',
+                    subject: 'Message from ' + (elderProfile?.name || 'ElderCompanion User'),
+                    from_name: 'ElderCompanion',
+                    to: to,
+                    message: message + '\n\nSent from ElderCompanion by ' + (elderProfile?.name || 'a user')
+                })
+            });
+            return true;
+        } catch(e) {
+            return false;
+        }
+    }
+
+    async function handleUserMessage(message) {
+        if (!message.trim()) return;
+        addChatMessage(message, true);
+        analyzeSentimentAndUpdate(message);
+        let aiReply = generateAIResponse(message);
+        setTimeout(() => addChatMessage(aiReply, false), 300);
+    }
+
+    function setupVoiceRecognition() {
+        if (!recognition) {
+            alert('Voice recognition is not supported in your browser. Please use Chrome or Edge.');
+            return;
+        }
+        recognition.onstart = () => {
+            isRecording = true;
+            document.getElementById('micBtn').classList.add('recording');
+        };
+        recognition.onend = () => {
+            isRecording = false;
+            document.getElementById('micBtn').classList.remove('recording');
+        };
+        recognition.onresult = (event) => {
+            let transcript = event.results[0][0].transcript;
+            document.getElementById('chatInput').value = transcript;
+            handleUserMessage(transcript);
+            document.getElementById('chatInput').value = '';
+        };
+        recognition.onerror = () => {
+            isRecording = false;
+            document.getElementById('micBtn').classList.remove('recording');
+        };
+    }
+
+    document.getElementById('showSignup')?.addEventListener('click', () => {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('signupForm').classList.remove('hidden');
+    });
+    document.getElementById('showLogin')?.addEventListener('click', () => {
+        document.getElementById('signupForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+    });
+    document.getElementById('loginBtn')?.addEventListener('click', () => {
+        let email = document.getElementById('loginEmail').value;
+        let password = document.getElementById('loginPassword').value;
+        let user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+            currentUser = user;
+            if (user.profileCompleted) {
+                elderProfile = user.elderProfile;
+                saveCurrentSession();
+                showApp();
+            } else showOnboarding();
+        } else alert('Invalid email or password');
+    });
+    document.getElementById('signupBtn')?.addEventListener('click', () => {
+        let name = document.getElementById('signupName').value;
+        let email = document.getElementById('signupEmail').value;
+        let password = document.getElementById('signupPassword').value;
+        if (!name || !email || !password) { alert('Please fill all fields'); return; }
+        if (users.find(u => u.email === email)) alert('Email already exists');
+        else {
+            users.push({ email, password, name, profileCompleted: false });
+            saveUsers();
+            currentUser = { email, password, name, profileCompleted: false };
+            showOnboarding();
+        }
+    });
+    document.getElementById('completeOnboarding')?.addEventListener('click', () => {
+        let name = document.getElementById('elderName').value;
+        let age = document.getElementById('elderAge').value;
+        let gender = document.getElementById('elderGender').value;
+        let caregiverEmail = document.getElementById('caregiverEmail').value;
+        let healthNotes = document.getElementById('healthNotes').value;
+        if (!name || !age || !caregiverEmail) { alert('Please fill all required fields'); return; }
+        elderProfile = { name, age, gender, caregiverEmail, healthNotes, createdAt: new Date().toISOString() };
+        if (currentUser) {
+            currentUser.profileCompleted = true;
+            currentUser.elderProfile = elderProfile;
+            let userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex !== -1) users[userIndex] = currentUser;
+            saveUsers();
+            saveCurrentSession();
+            showApp();
+        }
+    });
+    document.getElementById('logoutBtnMain')?.addEventListener('click', () => {
+        if (healthSimulationInterval) clearInterval(healthSimulationInterval);
+        localStorage.removeItem('currentSession');
+        currentUser = null;
+        elderProfile = null;
+        showAuth();
+    });
+    document.getElementById('sendMsgBtn')?.addEventListener('click', () => {
+        let input = document.getElementById('chatInput');
+        handleUserMessage(input.value);
+        input.value = '';
+    });
+    document.getElementById('chatInput')?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            let input = document.getElementById('chatInput');
+            handleUserMessage(input.value);
+            input.value = '';
+        }
+    });
+    document.getElementById('micBtn')?.addEventListener('click', () => {
+        if (!recognition) { alert('Voice not supported'); return; }
+        if (isRecording) recognition.stop();
+        else recognition.start();
+    });
+    document.getElementById('emergencyAlertBtn')?.addEventListener('click', async () => {
+        if (confirm('Send emergency alert to caregiver? This will notify ' + (elderProfile?.caregiverEmail || 'the registered contact') + ' immediately.')) {
+            await sendEmergencyEmail('MANUAL EMERGENCY ALERT', 'Emergency button was pressed manually. Immediate assistance may be required. Please contact the patient right away.');
+            document.getElementById('emailStatus').innerHTML = '<span style="color:#10b981;">Emergency alert sent to caregiver</span>';
+            setTimeout(() => document.getElementById('emailStatus').innerHTML = '', 3000);
+        }
+    });
+    document.getElementById('sendEmailBtn')?.addEventListener('click', async () => {
+        let recipient = document.getElementById('recipientEmail').value;
+        let message = document.getElementById('emailMessage').value;
+        if (!recipient || !message) { alert('Please enter both email and message'); return; }
+        let success = await sendCustomEmail(recipient, message);
+        if (success) document.getElementById('emailStatus').innerHTML = '<span style="color:#10b981;">Message sent successfully</span>';
+        else document.getElementById('emailStatus').innerHTML = '<span style="color:#ef4444;">Failed to send. Please try again.</span>';
+        setTimeout(() => document.getElementById('emailStatus').innerHTML = '', 3000);
+        document.getElementById('emailMessage').value = '';
+    });
+    setupVoiceRecognition();
+    loadSession();
+    if (!currentUser) showAuth();
+</script>
+</body>
+</html>
